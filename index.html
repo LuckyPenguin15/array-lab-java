@@ -1,0 +1,412 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Array Lab | AP Computer Science A</title>
+<body><script>
+const bank=[];
+let topic="1D arrays",ref="";
+function q(prompt,code,lines){
+const opts=lines.split('|').map(x=>x.split('~'));
+const key=opts.findIndex(o=>o[0].startsWith('*'));
+opts[key][0]=opts[key][0].slice(1);
+bank.push({prompt,code,opts,key,topic,ref})
+}
+q("Which segments create an array of five integers with a 1 at each end and zeros everywhere else?",`I    int[] a = {1, 0, 0, 0, 1};
+
+II   int[] a = new int[5];
+     a[0] = 1;
+     a[a.length] = 1;
+
+III  int[] a = new int[5];
+     a[0] = a[4] = 1;`,"I only~III also works. Java allows chained assignments.|II only~II tries to write index 5, outside a five-element array.|I and II only~II uses the length as an index. The last index is 4.|*I and III only~I supplies all five values. In III the new array starts with zeros, and the assignment puts 1 at index 4 and then at index 0. II goes out of bounds.|I, II, and III~II throws an exception before it can finish.")
+q("For which nonempty integer arrays does this code successfully store the index of the last even value in pos?",`int pos = a.length - 1;
+while (a[pos] % 2 != 0)
+    pos--;`,"All arrays~With {3, 5}, pos reaches -1 and the next test fails.|Only arrays ending in an even value~A trailing odd number simply moves the search one step left.|*Exactly those containing an even value~The scan starts on the right and stops at the first even number it encounters. With no even number, it tries a[-1].|Exactly those containing an odd value~An all-odd array runs past the beginning.|Only arrays with positive values~Negative even numbers also have remainder zero, and positive values may all be odd.")
+q("What is printed when this segment executes?",`int[] a = {7, 2, 6, 4, 9};
+int sum = 0;
+int i = 0;
+while (i < a.length - 1)
+{
+    i++;
+    sum += a[i];
+}
+System.out.print(sum);`,"19~That adds indices 0 through 3. The increment happens before the addition.|*21~The loop enters with i equal to 0, 1, 2 and 3. It reads indices 1 through 4, giving 2 + 6 + 4 + 9 = 21.|28~This includes 7, but the first read is a[1].|12~The loop still runs when i is 3, so it also adds 9.|An exception is thrown.~The last read is a[4]. The next condition is false.")
+q("What are the contents of a after the loop?",`int[] a = {4, 7, 2, 5, 8, 3};
+int next = 0;
+for (int v : a)
+    if (v % 2 == 1)
+    {
+        a[next] = v;
+        next++;
+    }`,"7, 5, 3~Assignments cannot shorten an existing array.|7, 5, 3, 0, 0, 0~No statement clears the unused positions.|4, 7, 2, 5, 8, 3~The loop writes directly to a[next], changing the array.|4, 2, 8, 5, 8, 3~A remainder of 1 selects odd values here.|*7, 5, 3, 5, 8, 3~The three odd values are copied to indices 0, 1 and 2. Each write is behind the scan. Indices 3 through 5 keep their old values.")
+q("Assume k is a positive integer and a has length 2 * k + 1. What is the maximum number of times the body prints a star?",`for (int i = 2; i <= 2 * k; i += 2)
+    if (a[i] > 0)
+        System.out.print("*");`,"*k~The visited indices are 2, 4, …, 2k. There are k of them, and each can contain a positive value.|k + 1~This counts index 0, which the loop skips.|k - 1~The inclusive bound allows index 2k.|2 * k~The step skips every odd index.|2 * k + 1~This counts all array slots, including those never visited.")
+q("What does the client code print after the method call?",`public static void edit(int[] b)
+{
+    int[] copy = b;
+    copy[1] += 3;
+    b = new int[3];
+    b[0] = 9;
+}
+
+// Client code
+int[] a = {2, 4, 6};
+edit(a);
+System.out.print(a[0] + " " + a[1]);`,"9 7~The write of 9 happens on a newly allocated array.|2 4~Assigning b to copy makes a second reference to the same array.|9 0~These are values in the new local array. The caller still refers to the original.|*2 7~copy[1] changes the original 4 to 7. Reassigning b only redirects the local parameter, so a[0] stays 2.|2 0~The new zero-filled array never replaces the caller’s array.")
+topic="Choosing a collection"
+q("A program reads a stream of names until the user stops, then retrieves names by position. What is the strongest reason to use an ArrayList<String> instead of a String[]?","","An array cannot contain duplicate names.~Both structures allow duplicates.|*The list grows as names are appended.~The final count is unknown. add expands the list as needed, while a full array would require allocating a larger array and copying elements.|Only a list supports access by index.~An array uses a[i] for indexed access.|The list sorts names automatically.~Appending preserves input order.|An array cannot store String objects.~String[] stores references to strings.")
+q("A device records exactly 60 integer readings. Which advantage does int[] have over ArrayList<Integer>?","","It rejects duplicate values.~Both permit repeated readings.|Its first index is 1.~Both start at 0.|It automatically expands after the 60th reading.~An array has a fixed length.|It is the only one that supports enhanced for loops.~Both are valid in enhanced for loops.|*It stores primitive readings directly.~An int array holds primitive values. The list holds Integer references and uses boxing when given an int. Fixed capacity suits the known count.")
+topic="Object arrays"
+ref=`public class Team
+{
+    private String name;
+    public String getName() { return name; }
+    // Constructor omitted
+}
+
+public class Runner
+{
+    private Team team;
+    private int time;
+    public Team getTeam() { return team; }
+    public int getTime() { return time; }
+    public void train() { time--; }
+    // Constructor omitted
+}
+
+// runners is a nonempty Runner[].
+// Each runner and team is non-null.`
+q("Which expression replaces the comment to print the team name of each runner in a client method?",`for (Runner r : runners)
+    System.out.println(/* expression */);`,"r.getName()~Only Team declares getName().|runners.getTeam().getName()~The array itself has no getTeam method.|*r.getTeam().getName()~r is one Runner. Its getTeam() returns a Team, whose getName() returns the requested String.|r.team.name~Both fields are private to their respective classes.|runners[r].getTeam().getName()~r is a Runner object, not an integer index.")
+q("Which segments count all runners on the team named Blue? Assume count starts at zero and names are non-null.",`I    for (Runner r : runners)
+         if (r.getTeam().getName().equals("Blue"))
+             count++;
+
+II   for (int i = 0; i < runners.length; i++)
+         if ("Blue".equals(
+                 runners[i].getTeam().getName()))
+             count++;
+
+III  for (Runner r : runners)
+         if (r.getTeam().getName() == "Blue")
+             count++;`,"I only~II also compares the contents of the strings.|II only~The enhanced loop in I visits every runner too.|III only~Two different String objects can both contain Blue.|*I and II only~Both equals calls compare characters. III compares references, so a name created with new String(\"Blue\") could be missed.|I, II, and III~III can miss an equal name stored in a separate object.")
+q("Initially the three distinct runners have times 12, 15 and 11. What are their times after this segment?",`for (Runner r : runners)
+{
+    r.train();
+    r = runners[0];
+}`,"*11, 14, 10~Each call decreases the current object’s time by one. Reassigning r afterward changes only the loop variable.|12, 15, 11~Calling a method through a copied reference can mutate the object.|11, 11, 11~Assigning r does not replace any slot in runners.|9, 15, 11~Each iteration starts with the next runner from the array.|11, 15, 11~The loop runs three times and calls train on each object.")
+q("Which method bodies always return the first runner with the smallest time?",`I    Runner best = runners[0];
+     for (Runner r : runners)
+         if (r.getTime() < best.getTime())
+             return r;
+     return best;
+
+II   int b = 0;
+     for (int i = 1; i < runners.length; i++)
+         if (runners[i].getTime()
+                 < runners[b].getTime())
+             b = i;
+     return runners[b];
+
+III  Runner best = runners[0];
+     for (Runner r : runners)
+         if (r.getTime() <= best.getTime())
+             best = r;
+     return best;`,"I only~With times 9, 7, 5, I immediately returns the runner with 7.|*II only~II compares every runner and changes b only on a strict improvement. I stops early. III replaces the first winner on a tie.|III only~The inclusive comparison keeps the last runner tied for the minimum.|I and II only~I returns the first improvement before checking later times.|II and III only~For times 5, 5, III picks the second runner.")
+ref=`public class Track
+{
+    private int seconds;
+    public Track(int s) { seconds = s; }
+    public int duration() { return seconds; }
+}
+
+public class Album
+{
+    private Track[] songs;
+
+    public Album(int[] lengths)
+    {
+        songs = new Track[lengths.length];
+        for (int i = 0; i < lengths.length; i++)
+        {
+            /* construct */
+        }
+    }
+
+    public int total()
+    {
+        int sum = 0;
+        /* accumulate */
+        return sum;
+    }
+}`
+q("Which replacement for /* construct */ creates one track per input value with the corresponding duration?","","songs[i] = lengths[i];~An int cannot be assigned to a Track slot.|songs = new Track(lengths[i]);~songs requires an array. The right side is a single Track.|songs[i] = new Track(i);~This stores the position as the duration, ignoring the input value.|songs[i] = new Track[lengths[i]];~Square brackets allocate an array where one Track is required.|*songs[i] = new Track(lengths[i]);~lengths[i] is the duration. The constructor wraps it in a Track and the assignment fills slot i.")
+q("Which loop can replace /* accumulate */ to compute the total duration for every album? Assume each slot holds a Track.","","for (Track t : songs) sum += t.seconds;~seconds is private to Track. Album cannot read it directly.|for (int i = 1; i < songs.length; i++) sum += songs[i].duration();~This skips the first track at index 0.|*for (Track t : songs) sum += t.duration();~Each t refers to one track. Its public duration() supplies an int, which is added exactly once.|for (Track t : songs) sum += songs.duration();~The array has no duration method.|for (int t : songs) sum += t;~A Track cannot be assigned to an int loop variable.")
+q("After these statements, how many Album objects and how many Track objects have been constructed?",`Album[] shelf = new Album[4];
+shelf[0] = new Album(new int[]{90, 120});
+shelf[1] = shelf[0];
+shelf[3] = new Album(new int[]{80});`,"4 albums and 3 tracks~Allocating four slots creates no albums by itself.|*2 albums and 3 tracks~Two new Album expressions run. Their constructors make two tracks and one track. Slots 0 and 1 share an album, and slot 2 is null.|3 albums and 5 tracks~Copying the reference duplicates neither the album nor its tracks.|2 albums and 2 tracks~The first album creates a separate track for each of its two durations.|3 albums and 3 tracks~Three non-null slots refer to just two distinct albums.")
+ref="";topic="Array algorithms"
+q("The method should return the largest value in any nonempty int array. Which changes, applied independently, fix it?",`int best = 0;
+for (int i = 1; i < a.length; i++)
+    if (a[i] > best)
+        best = a[i];
+return best;
+
+I    Initialize best to a[0].
+II   Start i at 0 instead of 1.
+III  Initialize best to a[a.length - 1]
+     and start i at 0.`,"I only~III also starts with an actual value and checks every candidate.|II only~An all-negative input would still return zero.|I and II only~II fails on {-4} because the initial zero wins.|*I and III only~I handles index 0 during initialization. III starts with the last value and scans all entries. II still assumes zero is a valid lower bound.|I, II, and III~II cannot handle an array containing only negative numbers.")
+q("Arrays a and b are sorted in strictly increasing order. Which statement must be true after each completed loop iteration?",`int i = 0, j = 0, hits = 0;
+while (i < a.length && j < b.length)
+{
+    if (a[i] == b[j])
+    {
+        hits++;
+        i++;
+        j++;
+    }
+    else if (a[i] < b[j])
+        i++;
+    else
+        j++;
+}`,"i and j are equal.~With {1} and {3}, only i advances.|Both indices still refer to valid elements.~An index can reach its array length on the final iteration.|*hits counts the common values in the first i elements of a and the first j elements of b.~Equal values advance together and count once. A smaller unmatched value cannot match a later, larger value in the other array, so discarding it preserves the count.|hits equals the smaller of i and j.~With {1, 4} and {2, 5}, both indices reach 1 without a match.|No common values remain ahead.~For identical arrays {1, 2}, the first iteration still leaves 2 to match.")
+topic="Object arrays"
+topic="1D arrays"
+q("What is printed? Assume the following method belongs to the same class as the client code.",`public static void reset(int[] a)
+{
+    for (int x : a)
+        x = 0;
+    a[1] = a[0];
+}
+
+int[] data = {5, 8, 2};
+reset(data);
+System.out.print(data[1] + data[2]);`,"*7~x receives a copy of each int. The indexed assignment then changes the array to {5, 5, 2}, so 5 + 2 is 7.|0~Assigning zero to x never writes to the array.|10~This is the original sum of 8 and 2, before the indexed assignment.|52~Both operands are integers, so + performs addition.|5~The final element remains 2 and contributes to the sum.")
+topic="Object arrays"
+ref=`public class Bin
+{
+    private int[] counts;
+    public Bin() { counts = new int[6]; }
+    public void add(int k) { counts[k]++; }
+}
+
+Bin[] bins = new Bin[8];`
+q("Immediately after the declaration of bins, before any more statements run, which statement is true?","","There are eight Bin objects.~The array allocation does not invoke the Bin constructor.|There are six null references.~Six is the size of counts inside a constructed bin.|bins itself is null.~The new expression created an array object.|There are 48 integer counters.~Those counters would exist after constructing eight bins.|*There are eight slots, each holding null.~The array exists, but each reference has its default value. No Bin constructor has run yet.")
+q("Which segments, used separately, give every array position its own distinct Bin?",`I    for (Bin b : bins)
+         b = new Bin();
+
+II   for (int i = bins.length - 1; i >= 0; i--)
+         bins[i] = new Bin();
+
+III  Bin b = new Bin();
+     for (int i = 0; i < bins.length; i++)
+         bins[i] = b;`,"I only~The enhanced loop only reassigns its temporary variable.|III only~The single new expression creates one shared bin.|*II only~II visits indices 7 through 0, allocating a fresh object at each index. I leaves null slots and III creates aliases.|I and II only~I creates objects but never stores them in bins.|II and III only~In III, adding to one bin changes the counts seen through every slot.")
+ref="";topic="ArrayLists"
+q("Assume java.util.* is imported. Which declarations compile?",`I    List<Double> a = new ArrayList<Double>();
+II   ArrayList<double> b = new ArrayList<double>();
+III  ArrayList<Integer> c = new ArrayList<>();`,"I only~III uses valid diamond syntax. Java infers Integer.|II only~Primitive double is not a valid generic type argument.|I and II only~II needs the wrapper Double.|*I and III only~I uses a List reference to an ArrayList. III infers the element type from the left side. Both use reference types, unlike II.|II and III only~I is valid because ArrayList implements List. II fails because double is primitive.")
+q("Which statement fails to compile when placed immediately after these declarations?",`ArrayList<String> words = new ArrayList<>();
+int n = 4;
+String s = "a";`,"words.add(s + n);~String concatenation produces the String a4.|*words.add(n + 2);~Both operands are ints, so the result is 6. Even after boxing, an Integer cannot fill a String slot.|words.add(n + \"\");~The empty string makes the result a String.|words.add(0, s);~Inserting at index 0 is valid in an empty list.|words.add(s.substring(1));~A substring starting at the string length is the empty string, which is valid.")
+q("An ArrayList<Integer> named nums contains [8, 3, 6, 4]. Which statement, considered independently, executes without error?","","nums.set(4, 2);~set requires an existing element. The last index is 3.|nums.remove(4);~The literal 4 selects the index overload. Index 4 is outside the list.|nums.get(nums.size());~get(4) tries to read past the last element.|nums.add(5, 1);~Insertion cannot leave a gap beyond index 4.|*nums.add(4, 1);~Insertion allows indices from 0 through size inclusive. Inserting at 4 appends 1 to this four-item list.")
+q("The list is nonempty and sorted alphabetically. For which words will this method throw an exception? Assume all strings are non-null.",`public static void insert(
+    ArrayList<String> list, String word)
+{
+    int i = 0;
+    while (list.get(i).compareTo(word) <= 0)
+        i++;
+    list.add(i, word);
+}`,"*Words that come after or equal the last item~The loop skips everything less than or equal to word. If nothing greater exists, the next get uses index size(), before add can run.|Only words strictly after the last item~Equality also continues the loop because of <=.|Only words before the first item~A larger first item stops the loop immediately and insertion at 0 succeeds.|Any word already present~An equal item followed by a larger one is safe. The scan stops on the larger item.|No words, since add permits insertion at size()~The earlier get(size()) throws before the insertion.")
+q("What does the list contain after this segment? Initially, list contains [5, 8, 2].",`int n = list.size();
+for (int i = 0; i < n; i++)
+{
+    int x = list.remove(i);
+    list.add(x + i);
+}`,"[5, 9, 4]~Removing an element shifts the next one left. The loop does not process each original item once.|[8, 5, 3]~This is the state after two iterations. Index 2 is processed once more.|*[8, 5, 5]~Removing index 0 and appending 5 gives [8, 2, 5]. At index 1, remove 2 and append 3. At index 2, remove that 3 and append 5.|[8, 2, 5]~This is only the first iteration.|An index exception occurs.~Each removal is followed by an append, so the list has three entries at the start of every pass.")
+ref=`public class Song
+{
+    private String title;
+    private int plays;
+    public String title() { return title; }
+    public int plays() { return plays; }
+    // Constructor omitted
+}
+
+// In a separate class, songs is an initialized
+// ArrayList<Song>. Songs and titles are non-null.`
+q("Which statement replaces the comment to count the songs played at least ten times?",`int count = 0;
+for (Song s : songs)
+{
+    /* statement */
+}`,"if (s.plays() > 10) count++;~A song with exactly ten plays would be skipped.|if (s.plays >= 10) count++;~plays is private. A separate class must use the accessor.|if (songs.plays() >= 10) count++;~The list has no plays method.|*if (s.plays() >= 10) count++;~The accessor reads one song’s play count. The inclusive comparison accepts ten, and count increases once per qualifying song.|if (s.plays() >= 10) count += s.plays();~This adds plays instead of counting songs.")
+q("Which replacements return true exactly when at least one song has the same title as target? Assume target is non-null.",`for (Song s : songs)
+{
+    /* test */
+}
+return false;
+
+I    if (s.title().equals(target)) return true;
+II   return target.equals(s.title());
+III  if (target.compareTo(s.title()) == 0)
+         return true;`,"I only~III also checks for identical text with compareTo.|*I and III only~String.equals and a zero compareTo result both signal identical text. I and III continue after a mismatch. II exits after checking the first song.|II only~If the second song alone matches, II has already returned false.|I and II only~II ends the search on the first mismatch.|I, II, and III~II returns immediately even when later songs may match.")
+ref="";topic="2D arrays"
+q("Which segments produce a 3 × 5 array in which every entry equals its column index?",`I    int[][] m = new int[3][5];
+     for (int r = 0; r < m.length; r++)
+         for (int c = 0; c < m[r].length; c++)
+             m[r][c] = c;
+
+II   int[][] m = new int[3][5];
+     for (int c = 0; c < m[0].length; c++)
+         for (int r = 0; r < m.length; r++)
+             m[r][c] = c;
+
+III  int[][] m = new int[3][5];
+     for (int r = 0; r < m.length; r++)
+         for (int c = 0; c < m.length; c++)
+             m[r][c] = c;`,"I only~II visits the same cells, one column at a time.|II only~I uses the correct length for each row.|III only~m.length counts three rows. Columns 3 and 4 stay zero.|I and III only~III misses two columns, while II covers all five.|*I and II only~The order of traversal can vary. Both assign c to every cell, making each row 0, 1, 2, 3, 4. III stops at column 2.")
+q("Which matrix results from executing this code?",`int[][] m = {{2, 5, 7, 9},
+             {1, 4, 6, 8}};
+for (int r = 0; r < m.length; r++)
+    for (int c = 1; c < m[r].length; c++)
+        m[r][c] = m[r][c - 1];`,"2 2 5 7\n1 1 4 6~This would require copying from right to left to preserve the original sources.|5 7 9 9\n4 6 8 8~This shifts left. The assignment reads from the left and writes to the right.|*2 2 2 2\n1 1 1 1~In row 0, 2 overwrites 5. The next pass reads that new 2 and overwrites 7, then 9. Row 1 repeats the process with 1.|9 9 9 9\n8 8 8 8~The last element is never used as a source.|2 5 7 9\n1 4 6 8~The first assignment already changes m[0][1] from 5 to 2.")
+q("What is printed by the client code?",`public static void mark(int[][] m, int k)
+{
+    for (int i = 0; i < m.length; i++)
+        m[i][k] = i + k;
+}
+
+// Client code
+int[][] a = {{4, 8, 5}, {7, 6, 3}};
+mark(a, 1);
+System.out.print(a[0][1] + " " + a[1][1]);`,"*1 2~The column stays at 1. Row 0 receives 0 + 1 and row 1 receives 1 + 1.|8 2~The loop starts at row 0, so the 8 changes too.|1 1~The expression adds a different row index each time.|0 1~These are the row indices before adding k.|8 6~An indexed write inside the method changes the caller’s matrix.")
+q("For a square matrix of size n, what transformation does this loop perform?",`for (int r = 0; r < n; r++)
+    for (int c = r + 1; c < n; c++)
+    {
+        int t = m[r][c];
+        m[r][c] = m[c][r];
+        m[c][r] = t;
+    }`,"A reflection across the vertical center line~That would keep r fixed and reverse the column.|A 90-degree clockwise rotation~A rotation would also reverse one axis. Here the top-left corner stays fixed.|A reflection across the opposite diagonal from top right to bottom left~That would exchange the top-left and bottom-right corners.|*A reflection across the main diagonal from top left to bottom right~Each position above the diagonal swaps with its mirror below it. Since c starts at r + 1, each pair swaps once and diagonal cells stay fixed.|No change, since each pair swaps twice~The condition c > r excludes the reverse pass.")
+q("Each row of a rectangular matrix should shift one place right, dropping its last value. Which loops can replace the comment for every matrix with at least one column?",`for (int[] row : m)
+{
+    /* shift */
+    row[0] = 0;
+}
+
+I    for (int j = 1; j < row.length; j++)
+         row[j] = row[j - 1];
+
+II   for (int j = row.length - 1; j > 0; j--)
+         row[j] = row[j - 1];
+
+III  for (int j = row.length - 2; j >= 0; j--)
+         row[j + 1] = row[j];`,"I only~On {1, 2, 3}, I propagates 1 and produces {0, 1, 1}.|*II and III only~Both work backward, so each source is read before it is overwritten. II indexes destinations and III indexes sources. I loses original values.|II only~III performs the same copies using a source index one lower.|I and III only~I reads values it has already overwritten, while II preserves them.|I, II, and III~I fails whenever a propagated first value replaces a different value that should shift.")
+q("For a 5 × 5 grid of non-null strings, which conditions individually guarantee that check(g, 1, 3) returns true?",`public static boolean check(String[][] g,
+                            int r, int c)
+{
+    for (int i = 0; i < g.length; i++)
+        if (!g[r][i].equals("X")
+            && !g[i][c].equals("X"))
+            return false;
+    return true;
+}
+
+I    Every cell in row 1 is "X".
+II   Every cell in column 3 is "X".
+III  Only the cell at (1, 3) is "X".`,"I only~A full column also makes the second inequality false on every pass.|II only~A full row makes the first inequality false each time.|III only~At i = 0 neither (1, 0) nor (0, 3) contains X under III.|I, II, and III~One intersection cannot cover every tested pair.|*I and II only~The method rejects a pair only if both cells lack X. Either full line supplies an X for every i. III fails on the very first pair.")
+q("Which segments double every value in an int[][] m, even if its non-null rows have different lengths? Assume distinct rows and no overflow.",`I    for (int[] row : m)
+         for (int x : row)
+             x *= 2;
+
+II   for (int[] row : m)
+         for (int i = 0; i < row.length; i++)
+             row[i] *= 2;
+
+III  for (int r = 0; r < m.length; r++)
+         for (int c = 0; c < m[r].length; c++)
+             m[r][c] *= 2;`,"I only~x is a copy of an int. Reassigning it leaves the cell alone.|II only~III also uses each row’s actual length and writes to its cells.|*II and III only~In II, row refers to the original inner array, so row[i] updates a cell. III writes through both indices. I changes only a local int.|I and III only~I cannot update the cell through x. II can through row[i].|I, II, and III~I never assigns into the array.")
+q("A lab stores 18 valid readings in a 4 × 5 double array. The two unused cells hold 0.0. Valid readings may also be zero. Which expressions always yield the mean of the valid readings?",`double total = 0;
+int nonzero = 0;
+for (double[] row : data)
+    for (double v : row)
+    {
+        total += v;
+        if (v != 0) nonzero++;
+    }
+
+I    total / 18
+II   total / (data.length * data[0].length)
+III  total / nonzero`,"*I only~The two padding zeros add nothing. Divide the sum by 18 because all 18 valid readings count, even the zero readings. total is a double, so division preserves fractions.|II only~The dimensions count 20 slots, including two unused ones.|III only~If one valid reading is zero, nonzero is 17 instead of 18.|I and II only~II divides by 20. A total of 180 would give 9 instead of 10.|I and III only~III excludes valid zeros and may even divide by zero.")
+q("Which segments turn off every lit lamp in a rectangular Lamp[][] grid without replacing any objects? All entries are non-null.",`public class Lamp
+{
+    private boolean on;
+    public boolean lit() { return on; }
+    public void turnOff() { on = false; }
+    // Constructors omitted
+}
+
+I    for (Lamp[] row : grid)
+         for (Lamp x : row)
+             if (x.lit()) x.turnOff();
+
+II   for (int r = 0; r < grid.length; r++)
+         for (Lamp x : grid[r])
+             x.turnOff();
+
+III  for (Lamp[] row : grid)
+         for (int c = 0; c < row.length; c++)
+             row[c].turnOff();`,"I only~Calling turnOff on an unlit lamp leaves it off, so II and III also work.|II only~I can call a mutator through x, and III also visits every lamp.|III only~A copied reference in I or II still points to the original lamp.|*I, II, and III~All three call a method on the stored objects. I skips unlit lamps. II and III safely assign false even when a lamp is already off.|II and III only~I mutates the lamp through its reference. It never tries to replace the loop variable.")
+q("Which code replaces the comment to produce one bracketed line per row, including a newline after the last row? For example, the first line should be [ABC].",`String[][] seats = {{"A", "B", "C"},
+                    {"D", "E", "F"}};
+String s = "";
+for (String[] row : seats)
+{
+    /* build one line */
+}
+System.out.print(s);`,String.raw`for (String x : row)
+    s += "[" + x + "]\n";~The brackets and newline repeat for each individual letter.|*s += "[";
+for (String x : row)
+    s += x;
+s += "]\n";~The outer loop opens one bracket per row. The inner loop adds each letter in order. After it finishes, one closing bracket and newline complete the row.|s += "[";
+for (String x : row)
+    s += x + "]\n";~Each letter gets its own closing bracket and newline.|for (String x : row)
+    s += "[" + x;
+s += "]\n";~An opening bracket appears before every letter, giving [A[B[C] on the first line.|s += "[";
+for (String x : row)
+    s += x;
+s += "]";~Both rows are bracketed, but the missing newline joins them on a single line.`)
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7fa;color:#25222e;font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:white;border-bottom:1px solid #e6e3eb}.wrap{max-width:1170px;margin:auto;padding:0 5%}header .wrap,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header .wrap{height:74px}.brand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-1px;font-weight:800}button,a{font:inherit;font-size:14px;font-weight:600;border:1px solid #dfdce5;background:white;border-radius:11px;padding:10px 16px;cursor:pointer;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px}button:hover:enabled,a:hover{background:#fff0f6;border-color:#e592b7}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #bf4985;outline-offset:3px}svg{vertical-align:middle}main.wrap{padding-top:38px;padding-bottom:60px}h1,h2,p{margin:0}h1{letter-spacing:-1.5px;font-size:clamp(28px,4vw,38px);line-height:1.25}h2{font-size:21px;line-height:1.42;letter-spacing:-.45px;margin:16px 0 20px}.small,small{font-size:14px;color:#686372}.label{font-size:12px;font-weight:750;letter-spacing:1.55px;color:#963761;text-transform:uppercase;margin-bottom:6px}.progress{display:flex;gap:4px;margin:20px 0 29px}.progress i{height:7px;border-radius:4px;flex:1;background:#e3dfe7}.progress .now{background:#ed8bb9}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:5%;align-items:start}.layout>*{min-width:0}.tag{font-size:14px;padding:4px 10px;border-radius:7px;background:#f9dfea;color:#7d2b53;font-weight:600}.num{font-size:15px;font-weight:650}.editor{background:#22212b;border-radius:16px;overflow:hidden;color:#f6f4ff}.bar{display:flex;align-items:center;justify-content:space-between;color:#d5cfdc;font:13px monospace;padding:13px 19px;border-bottom:1px solid #413e4a}.bar i{display:inline-block;width:9px;height:9px;background:#ffacd2;border-radius:9px;box-shadow:15px 0 #f8da94,30px 0 #93dec8}pre,.mono{font:14px/1.65 Menlo,Consolas,monospace}pre{margin:0;overflow:auto;padding:18px 20px;tab-size:4}pre b{color:#ffabd2;font-weight:500}pre em{color:#b5e7d6;font-style:normal}pre span{color:#b7afff}pre u{color:#bdb8cb;text-decoration:none}.choices{display:grid;gap:11px}.choice{min-height:64px;justify-content:start;gap:15px;padding:13px 16px;font-size:16px;font-weight:500;text-align:left;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 2px #31243a04}.choice:hover:enabled .letter{background:#fbd3e6}.letter{flex:none;border-radius:9px;background:#f1eff4;font-weight:650;font-size:15px;width:33px;height:33px;display:grid;place-items:center}.right,.right .letter{background:#e1f7ed;color:#175f4c;border-color:#6bc1a1}.wrong,.wrong .letter{background:#ffeaeb;color:#922e42;border-color:#e894a0}.right .letter{background:#bcebd8}.wrong .letter{background:#ffd0d4}.progress .right{background:#53b693}.progress .wrong{background:#ed8490}.note{font-size:15px;padding:17px;border-radius:13px;margin:12px 0 0;overflow-wrap:anywhere}.note strong{display:block;margin-bottom:4px}.lead{margin:2px 0 17px;font-weight:650}.primary{background:#ffbad8;border-color:#ffbad8;color:#392032}.primary:hover:enabled{background:#ffa7ce}nav{margin-top:30px;border-top:1px solid #dfdce4;padding-top:20px}nav button:disabled{opacity:.45}dialog{border:none;border-radius:20px;padding:24px;width:min(450px,94vw);color:inherit}dialog::backdrop{background:#21182c66}dialog h2{margin:0}dialog p{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:18px 0}.grid button{padding:10px 0}.current{outline:2px solid #b44b80}details{margin:15px 0}summary{cursor:pointer;font-size:15px;font-weight:600;margin:12px 0}.score{font-size:60px;letter-spacing:-3px;font-weight:800}input{padding:12px;border:1px solid #cec9d5;border-radius:10px;width:100%;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.plain{padding:6px;border:none;background:transparent}.row{padding:14px 0;border-bottom:1px solid #ddd9e1}.review{max-width:620px;margin:auto}.mark{margin-left:auto}.count{display:flex;gap:7px;align-items:center;font-size:14px;white-space:nowrap}.count strong{font-size:17px}.end{text-align:right}
+@media(min-width:1170px){.wrap{padding-inline:44px}}@media(max-width:780px){.layout{display:block}.choices{gap:8px}.lead{margin-top:22px}.choice{min-height:54px;padding:10px 12px}.progress{gap:2px;margin:16px 0 23px}header .wrap{height:62px}main.wrap{padding-top:24px}h2{font-size:19px}pre,.mono{font-size:13px}pre{padding:14px}.hide{display:none}button{padding:9px 12px}.brand{font-size:20px}.count{display:block;text-align:right}.flex{gap:7px}nav{gap:5px}nav button{font-size:13px}.top{align-items:end}}
+</style>
+<header><div class="wrap"><div class="brand"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#ffb9d9"/><path d="M14 10h-4v22h4m14-22h4v22h-4" stroke="#342333" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M16 18v3m10-3v3m-8 4q3 4 6 0" stroke="#342333" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Array Lab</div><div class="flex"><button class="plain" onclick="mapView()" aria-label="Question navigator"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="hide">Questions</span></button><button onclick="share()"><svg width="17" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8l8-4M6 12l8 4"/><circle cx="4" cy="10" r="2.6"/><circle cx="16" cy="4" r="2.6"/><circle cx="16" cy="16" r="2.6"/></svg>Share <span class="hide">test</span></button></div></div></header>
+<main class="wrap" id="app"></main><dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),letters='ABCDE',all=bank.map((_,i)=>i);
+let ids=all,pos=0,answers={},done=false;
+try{let s=JSON.parse(localStorage.arraylabJava37);if(s)({ids,pos,answers,done}=s)}catch{}
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function editor(code){return '<div class="editor"><div class="bar"><i></i>Java</div><pre>'+esc(code).replace(/(\/\/[^\n]*|\/\*.*?\*\/)|("[^"]*")|\b(int|double|boolean|public|private|class|new|for|if|else|while|return|static|void|true|false)\b|\b\d+\b/g,(s,c,t,k)=>c?'<u>'+s+'</u>':t?'<em>'+s+'</em>':k?'<b>'+s+'</b>':'<span>'+s+'</span>')+'</pre></div>'}
+const state=i=>answers[i]==null?'':answers[i]===bank[i].key?'right':'wrong',miss=()=>ids.filter(i=>state(i)=='wrong'),score=()=>ids.filter(i=>state(i)=='right').length;
+function render(){
+try{localStorage.arraylabJava37=JSON.stringify({ids,pos,answers,done})}catch{}
+let id=ids[pos],x=bank[id],a=answers[id],k=x.key,n=Object.keys(answers).length,full=n===ids.length;
+if(done){
+app.innerHTML=`<div class="review"><div class="label">Practice complete</div><h1>Arrays &amp; ArrayLists</h1><div class="score">${score()} / ${n}</div><p>${Math.round(100*score()/n)}% correct · ${miss().length} missed</p>${[...new Set(ids.map(i=>bank[i].topic))].map(t=>{let set=ids.filter(i=>bank[i].topic===t);return '<div class="row flex">'+t+'<b>'+set.filter(i=>state(i)=='right').length+' / '+set.length+'</b></div>'}).join('')}<div class="actions">${miss().length?'<button class="primary" onclick="reset(miss())">Retry missed ('+miss().length+')</button>':''}<button onclick="mapView()">Review answers</button><button onclick="reset(all)">Retake full test</button></div></div>`;return}
+app.innerHTML=`<div class="flex top"><div><div class="label">AP Computer Science A</div><h1>Arrays &amp; ArrayLists</h1></div><div class="count"><strong>${n} / ${ids.length}</strong> answered</div></div>
+<div class="progress">${ids.map((i,j)=>'<i class="'+(state(i)||(j==pos?'now':''))+'"></i>').join('')}</div>
+<div class="layout"><section><div class="flex"><span class="num">Question ${pos+1} of ${ids.length}${ids.length<37?' · Retry #'+(id+1):''}</span><span class="tag">${x.topic}</span></div><h2>${esc(x.prompt)}</h2>${x.ref?'<details open><summary>Class reference</summary>'+editor(x.ref)+'</details>':''}${x.code?editor(x.code):''}</section>
+<section><div class="flex lead"><span>${a==null?'Choose one answer':'Answer review'}</span><small>${score()} correct</small></div><div class="choices">${x.opts.map(([o],j)=>{let st=a==null?'':j===k?'right':a===j?'wrong':'';return `<button class="choice ${st}" ${a==null?'':'disabled'} onclick="pick(${j})"><span class="letter">${letters[j]}</span><span class="${o.includes('\n')||o.includes(';')?'mono':''}">${esc(o)}</span>${st?'<b class="mark">'+(st=='right'?'✓':'✕')+'</b>':''}</button>`}).join('')}</div>
+<div id="feedback" aria-live="polite" tabindex="-1">${a==null?'':(a!==k?'<div class="note wrong"><strong>Why '+letters[a]+' is incorrect</strong>'+esc(x.opts[a][1])+'</div>':'')+'<div class="note right"><strong>'+(a===k?'Correct! ':'')+'Why '+letters[k]+' is right</strong>'+esc(x.opts[k][1])+'</div>'}</div></section></div>
+<nav><button onclick="go(pos-1)" ${pos?'':'disabled'}>Previous</button><button class="plain small" onclick="mapView()">${full?'Review all':'Questions'}</button><button class="primary" onclick="next()">${full?'View results':a==null&&pos<ids.length-1?'Skip':pos===ids.length-1?'Unanswered':'Next question'}</button></nav>`
+}
+function go(j){modal.close();pos=j;done=false;render();window.scrollTo(0,0)}
+function pick(j){if(answers[ids[pos]]!=null)return;answers[ids[pos]]=j;render();$('feedback').focus({preventScroll:true});$('feedback').scrollIntoView({block:'nearest'})}
+function next(){let i=ids.findIndex(i=>!state(i));if(i<0){done=true;render();window.scrollTo(0,0)}else go(pos+1<ids.length?pos+1:i)}
+function reset(set){ids=set;answers={};go(0)}
+function pop(title,body){modal.innerHTML='<div class="flex"><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">✕</button></div>'+body;if(!modal.open)modal.showModal()}
+function mapView(){pop('Questions','<p class="small">✓ Correct &nbsp; ✕ Missed &nbsp; · &nbsp; White squares are unanswered.</p><div class="grid">'+ids.map((i,j)=>`<button class="${state(i)} ${j===pos?'current':''}" onclick="go(${j})">${i+1}${state(i)?state(i)=='right'?'✓':'✕':''}</button>`).join('')+'</div><div class="actions"><button onclick="restart()">Restart test</button>'+(ids.every(state)?'<button class="primary" onclick="modal.close();next()">View results</button>':'')+'</div>')}
+function restart(){pop('Restart the full test?','<p>This clears your current answers on this browser.</p><button onclick="modal.close()">Cancel</button> <button class="primary" onclick="reset(all)">Restart</button>')}
+function share(){pop('Share the test','<p>Send the link to a classmate. Your answers and score stay in this browser.</p><input readonly id="url" aria-label="Test link"><div class="actions"><button class="primary" id="copy" onclick="copyLink()">Copy link</button></div>');$('url').value=location.href.split('#')[0].split('?')[0]}
+async function copyLink(){let el=$('url');el.select();try{await navigator.clipboard.writeText(el.value);$('copy').textContent='Copied!'}catch{$('copy').textContent=document.execCommand('copy')?'Copied!':'Select and copy link'}}
+render()
+</script></body></html>
