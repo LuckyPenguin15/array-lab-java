@@ -412,7 +412,7 @@ function render(){
 try{if(!temporary) localStorage.setItem(progressKey,JSON.stringify({ids,pos,answers,done}))}catch{}
 let id=ids[pos],x=bank[id],a=answers[id],k=x.key,n=Object.keys(answers).length,full=n===ids.length;
 if(done){
-app.innerHTML=`<div class="review"><div class="label">Practice complete</div><h1>Arrays &amp; ArrayLists</h1><div class="score">${score()} / ${n}</div><p>${Math.round(100*score()/n)}% correct · ${miss().length} missed</p>${[...new Set(ids.map(i=>bank[i].topic))].map(t=>{let set=ids.filter(i=>bank[i].topic===t);return '<div class="row flex">'+t+'<b>'+set.filter(i=>state(i)=='right').length+' / '+set.length+'</b></div>'}).join('')}<div class="actions">${miss().length?'<button class="primary" onclick="reset(miss())">Retry missed ('+miss().length+')</button>':''}<button onclick="mapView()">Review answers</button><button onclick="reset(all)">Retake full test</button></div></div>`;return}
+app.innerHTML=`<div class="review"><div class="label">Practice complete</div><h1>Arrays &amp; ArrayLists</h1><div class="score">${score()} / ${n}</div><p>${Math.round(100*score()/n)}% correct · ${miss().length} missed</p>${[...new Set(ids.map(i=>bank[i].topic))].map(t=>{let set=ids.filter(i=>bank[i].topic===t);return '<div class="row flex">'+t+'<b>'+set.filter(i=>state(i)=='right').length+' / '+set.length+'</b></div>'}).join('')}<div class="actions">${miss().length?'<button class="primary" onclick="retryMissedQuiz()">Retry missed ('+miss().length+')</button>':''}<button onclick="mapView()">Review answers</button><button onclick="startFullQuiz()">Retake full test</button></div></div>`;return}
 app.innerHTML=`<div class="flex top"><div><div class="label">AP Computer Science A</div><h1>Arrays &amp; ArrayLists</h1></div><div class="count"><strong>${n} / ${ids.length}</strong> answered</div></div>
 <div class="progress">${ids.map((i,j)=>'<i class="'+(state(i)||(j==pos?'now':''))+'"></i>').join('')}</div>
 <div class="layout"><section><div class="flex"><span class="num">Question ${pos+1} of ${ids.length}${ids.length<37?' · Retry #'+(id+1):''}</span><span class="tag">${x.topic}</span></div><h2>${esc(x.prompt)}</h2>${x.ref?'<details open><summary>Class reference</summary>'+editor(x.ref)+'</details>':''}${x.code?editor(x.code):''}</section>
@@ -423,11 +423,22 @@ app.innerHTML=`<div class="flex top"><div><div class="label">AP Computer Science
 function go(j){modal.close();pos=j;done=false;render();window.scrollTo(0,0)}
 function pick(j){if(answers[ids[pos]]!=null)return;answers[ids[pos]]=j;render();$('feedback').focus({preventScroll:true});$('feedback').scrollIntoView({block:'nearest'})}
 function next(){let i=ids.findIndex(i=>!state(i));if(i<0){done=true;render();window.scrollTo(0,0)}else go(pos+1<ids.length?pos+1:i)}
-function reset(set){ids=set;answers={};go(0)}
+function startFullQuiz(){
+    ids=bank.map((_,i)=>i);
+    answers={};
+    go(0);
+}
+function retryMissedQuiz(){
+    const missed=miss();
+    if(!missed.length) return;
+    ids=missed;
+    answers={};
+    go(0);
+}
 function pop(title,body){modal.innerHTML='<div class="flex"><h2>'+title+'</h2><button aria-label="Close" onclick="modal.close()">✕</button></div>'+body;if(!modal.open)modal.showModal()}
 function mapView(){pop('Questions','<p class="small">✓ Correct &nbsp; ✕ Missed &nbsp; · &nbsp; White squares are unanswered.</p><div class="grid">'+ids.map((i,j)=>`<button class="${state(i)} ${j===pos?'current':''}" onclick="go(${j})">${i+1}${state(i)?state(i)=='right'?'✓':'✕':''}</button>`).join('')+'</div><div class="actions"><button onclick="restart()">Restart test</button>'+(ids.every(state)?'<button class="primary" onclick="modal.close();next()">View results</button>':'')+'</div>')}
-function restart(){pop('Restart the full test?','<p>This clears your current answers on this browser.</p><button onclick="modal.close()">Cancel</button> <button class="primary" onclick="reset(all)">Restart</button>')}
-function share(){pop('Share the test','<p>Send the link to a classmate. Your answers and score stay in this browser.</p><input readonly id="url" aria-label="Test link"><div class="actions"><button class="primary" id="copy" onclick="copyLink()">Copy link</button></div>');$('url').value=location.href.split('#')[0].split('?')[0]}
+function restart(){pop('Restart the full test?','<p>This clears your current answers on this browser.</p><button onclick="modal.close()">Cancel</button> <button class="primary" onclick="startFullQuiz()">Restart</button>')}
+function share(){pop('Share the test','<p>Send the link to a classmate. Your answers and score stay in this browser.</p><input readonly id="url" aria-label="Test link"><div class="actions"><button class="primary" id="copy" onclick="copyLink()">Copy link</button></div>');$('url').value=location.origin+location.pathname+'?v=3'}
 async function copyLink(){let el=$('url');el.select();try{await navigator.clipboard.writeText(el.value);$('copy').textContent='Copied!'}catch{$('copy').textContent=document.execCommand('copy')?'Copied!':'Select and copy link'}}
 render()
 </script></body></html>
