@@ -379,16 +379,37 @@ s += "]";~Both rows are bracketed, but the missing newline joins them on a singl
 @media(min-width:1170px){.wrap{padding-inline:44px}}@media(max-width:780px){.layout{display:block}.choices{gap:8px}.lead{margin-top:22px}.choice{min-height:54px;padding:10px 12px}.progress{gap:2px;margin:16px 0 23px}header .wrap{height:62px}main.wrap{padding-top:24px}h2{font-size:19px}pre,.mono{font-size:13px}pre{padding:14px}.hide{display:none}button{padding:9px 12px}.brand{font-size:20px}.count{display:block;text-align:right}.flex{gap:7px}nav{gap:5px}nav button{font-size:13px}.top{align-items:end}}
 </style>
 <header><div class="wrap"><div class="brand"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#ffb9d9"/><path d="M14 10h-4v22h4m14-22h4v22h-4" stroke="#342333" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M16 18v3m10-3v3m-8 4q3 4 6 0" stroke="#342333" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Array Lab</div><div class="flex"><button class="plain" onclick="mapView()" aria-label="Question navigator"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span class="hide">Questions</span></button><button onclick="share()"><svg width="17" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8l8-4M6 12l8 4"/><circle cx="4" cy="10" r="2.6"/><circle cx="16" cy="4" r="2.6"/><circle cx="16" cy="16" r="2.6"/></svg>Share <span class="hide">test</span></button></div></div></header>
-<main class="wrap" id="app"></main><dialog id="modal"></dialog>
+<main class="wrap" id="app"><h2>Opening the quiz…</h2><p>If the questions don’t appear, <a href="?fresh=1">open a practice session without saved answers</a>.</p></main><dialog id="modal"></dialog>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),letters='ABCDE',all=bank.map((_,i)=>i);
 let ids=all,pos=0,answers={},done=false;
-try{let s=JSON.parse(localStorage.arraylabJava37);if(s)({ids,pos,answers,done}=s)}catch{}
+const progressKey='arraylabJava37.v2';
+function restore(s){
+    if(!s || typeof s!=='object') return;
+    const valid=Array.isArray(s.ids) && s.ids.length>0 && s.ids.length<=all.length &&
+        s.ids.every(i=>Number.isInteger(i) && i>=0 && i<all.length) && new Set(s.ids).size===s.ids.length;
+    ids=valid?s.ids.slice():all;
+    answers={};
+    for(const i of ids){
+        const a=s.answers && typeof s.answers==='object' ? s.answers[i] : null;
+        if(Number.isInteger(a) && a>=0 && a<bank[i].opts.length) answers[i]=a;
+    }
+    const first=ids.findIndex(i=>answers[i]===undefined);
+    pos=valid && Number.isInteger(s.pos) && s.pos>=0 && s.pos<ids.length ? s.pos : Math.max(0,first);
+    done=s.done===true && first===-1;
+}
+const temporary=new URLSearchParams(location.search).get("fresh")==="1";
+if(!temporary) for(const storageName of [progressKey,'arraylabJava37']){
+    try{
+        const saved=JSON.parse(localStorage.getItem(storageName));
+        if(saved && typeof saved==='object' && (Array.isArray(saved.ids)||saved.answers)) {restore(saved);break;}
+    }catch{}
+}
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function editor(code){return '<div class="editor"><div class="bar"><i></i>Java</div><pre>'+esc(code).replace(/(\/\/[^\n]*|\/\*.*?\*\/)|("[^"]*")|\b(int|double|boolean|public|private|class|new|for|if|else|while|return|static|void|true|false)\b|\b\d+\b/g,(s,c,t,k)=>c?'<u>'+s+'</u>':t?'<em>'+s+'</em>':k?'<b>'+s+'</b>':'<span>'+s+'</span>')+'</pre></div>'}
 const state=i=>answers[i]==null?'':answers[i]===bank[i].key?'right':'wrong',miss=()=>ids.filter(i=>state(i)=='wrong'),score=()=>ids.filter(i=>state(i)=='right').length;
 function render(){
-try{localStorage.arraylabJava37=JSON.stringify({ids,pos,answers,done})}catch{}
+try{if(!temporary) localStorage.setItem(progressKey,JSON.stringify({ids,pos,answers,done}))}catch{}
 let id=ids[pos],x=bank[id],a=answers[id],k=x.key,n=Object.keys(answers).length,full=n===ids.length;
 if(done){
 app.innerHTML=`<div class="review"><div class="label">Practice complete</div><h1>Arrays &amp; ArrayLists</h1><div class="score">${score()} / ${n}</div><p>${Math.round(100*score()/n)}% correct · ${miss().length} missed</p>${[...new Set(ids.map(i=>bank[i].topic))].map(t=>{let set=ids.filter(i=>bank[i].topic===t);return '<div class="row flex">'+t+'<b>'+set.filter(i=>state(i)=='right').length+' / '+set.length+'</b></div>'}).join('')}<div class="actions">${miss().length?'<button class="primary" onclick="reset(miss())">Retry missed ('+miss().length+')</button>':''}<button onclick="mapView()">Review answers</button><button onclick="reset(all)">Retake full test</button></div></div>`;return}
